@@ -1336,7 +1336,7 @@ const others=()=>O.peers.filter(p=>!(p.isMe&&p.sameTab)&&p.kind==='viewer'&&p.pr
 const myPeer=()=>O.peers.find(p=>p.sameTab);
 const seatPeer=s=>others().find(p=>p.presence.seat===s);
 const oppSeat=()=>O.seat==='w'?'b':O.seat==='b'?'w':null;
-function pushPresence(){if(!O.gr)return;O.gr.presence({g:O.code,seat:O.seat||null,moves:O.moves.slice(-600),res:O.res||null,draw:!!O.draw,rem:O.rem||null,uid:O.me||null,nick:LS.get('nick','')||null}).catch(()=>{});}
+function pushPresence(){if(!O.gr)return;O.gr.presence({g:O.code,seat:O.seat||null,moves:O.moves.slice(-600),res:O.res||null,draw:!!O.draw,rem:O.rem||null,uid:O.me||null,cre:!!O.pref,nick:LS.get('nick','')||null}).catch(()=>{});}
 function mergeMoves(list,seat,trusted){
   if(!Array.isArray(list))return false;list=list.filter(m=>typeof m==='string'&&UCI_RE.test(m)).slice(0,600);
   const cur=O.moves;if(list.length<=cur.length)return false;
@@ -1356,7 +1356,7 @@ function onRoomChange(){
   if(!O.code)return;
   // seat conflicts: the earlier creator (with pref) keeps it; otherwise the smaller peer label keeps it
   if(O.seat){const clash=others().find(p=>p.presence.seat===O.seat);const me=myPeer();
-    if(clash&&!O.pref&&me&&clash.peer<me.peer){O.seat=null;pickSeat();}}
+    if(clash&&!O.pref&&me&&(clash.presence.cre||clash.peer<me.peer)){O.seat=null;pickSeat();}}
   let changed=false;
   for(const p of others()){const s=p.presence.seat;if(s!=='w'&&s!=='b')continue;
     if(mergeMoves(p.presence.moves,s,true))changed=true;
